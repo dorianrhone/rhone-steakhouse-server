@@ -177,6 +177,49 @@ app.post("/api/menu", upload.single('img'), (req, res) => {
     res.status(200).send(menuItem);
 });
 
+app.put("/api/menu/:id", upload.single('img'), (req, res) => {
+    console.log("In Put");
+
+    const menuItem = menuItems.find(item => item._id === parseInt(req.params.id));
+
+    if (!menuItem) {
+        res.status(404).send("Menu item not found");
+        return;
+    }
+
+    const result = validateMenuItem(req.body);
+
+    if(result.error) {
+        console.log("error in validation");
+        res.status(400).send(result.error.details[0].message);
+        return;
+    }
+
+    menuItem.name = req.body.name;
+    menuItem.category = req.body.category;
+    menuItem.description = req.body.description;
+    menuItem.price = req.body.price;
+
+    if(req.file) {
+        menuItem.img_name = req.file.filename;
+    }
+
+    res.status(200).send(menuItem);
+});
+
+app.delete("/api/menu/:id", (req, res) => {
+    const menuItem = menuItems.find(item => item._id === parseInt(req.params.id));
+
+    if (!menuItem) {
+        res.status(404).send("Menu item not found");
+        return;
+    }
+    
+    const index = menuItems.indexOf(menuItem);
+    menuItems.splice(index, 1);
+    res.status(200).send(menuItem);
+});
+
 const validateMenuItem = (item) => {
     const schema = Joi.object({
         _id: Joi.allow(""),
